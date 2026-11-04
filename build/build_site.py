@@ -14,6 +14,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 SITE_URL = "https://yumaki5555.github.io/kansensho/"
+# 全サイト共通のメニュー（部品が読み込めないときは「日本を知る。」への普通のリンクとして見える。印刷には出さない）
+SITE_NAV = """<style>nihon-site-nav:not(:defined){display:block;min-height:45px;padding:0 16px;background:#f4f6f6;border-bottom:1px solid #d5dcde;font:14px/44px system-ui,sans-serif}@media print{nihon-site-nav{display:none!important}}</style>
+<nihon-site-nav><a href="https://yumaki5555.github.io/">日本を知る。</a></nihon-site-nav>
+<script src="https://yumaki5555.github.io/shared/site-nav.js" data-place="manual" async></script>"""
 XLSX_SRC = os.path.join(ROOT, "日本の感染症の状況_2026年10月.xlsx")
 XLSX_PUB = "kansensho_2026-10.xlsx"
 TITLE = "世界の感染症と日本の水際対策"
@@ -80,8 +84,6 @@ body {{ margin: 0; background: var(--color-bg); color: var(--color-fg); font-fam
 .site-bar-in, #dash-root, .site-foot-in {{ max-width: 74rem; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
 .site-bar-in {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; font-size: var(--cds-font-size-caption); }}
 .site-bar a, .site-foot a {{ color: var(--color-fg); text-underline-offset: 3px; }}
-.site-home {{ font-weight: 700; text-decoration: none; }}
-.site-home span {{ color: var(--color-fg-muted); font-weight: 400; margin-left: .4em; }}
 #dash-root {{ padding-block: 0 48px; }}
 .site-foot {{ border-top: 1px solid var(--color-border-line); }}
 .site-foot-in {{ padding-block: 20px 32px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.8; }}
@@ -90,7 +92,7 @@ body {{ margin: 0; background: var(--color-bg); color: var(--color-fg); font-fam
 a:focus-visible {{ outline: 3px solid var(--color-fg); outline-offset: 2px; }}
 .site-bar a {{ display: inline-flex; align-items: center; min-height: 40px; }}
 /* スマホ：いちばん上の帯を細くして、トップの入口が画面の下に押し出されないように */
-@media (max-width: 560px) {{ .site-bar-in {{ padding-block: 2px; gap: 0 12px; font-size: 0.8125rem; }} .site-bar a {{ min-height: 34px; }} .site-home span {{ display: none; }} }}
+@media (max-width: 560px) {{ .site-bar-in {{ padding-block: 2px; gap: 0 12px; font-size: 0.8125rem; }} .site-bar a {{ min-height: 34px; }} }}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="data.js?v={ver}"></script>
@@ -125,8 +127,8 @@ a:focus-visible {{ outline: 3px solid var(--color-fg); outline-offset: 2px; }}
 </script>
 </head>
 <body>
+{SITE_NAV}
 <header class="site-bar"><div class="site-bar-in">
-  <a class="site-home" href="https://yumaki5555.github.io/">日本を知る。<span>トップへ戻る</span></a>
   <a href="{XLSX_PUB}" download>Excelの表をダウンロード（.xlsx）</a>
 </div></header>
 <main id="dash-root">
