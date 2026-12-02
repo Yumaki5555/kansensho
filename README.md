@@ -65,6 +65,8 @@ HIV/エイズ・梅毒・はしか・結核について、①どの国でどの�
 ## 数字を新しくするとき
 
 1. `data/research/` の該当する病気のファイルを、国の新しい資料で直す（出典URL・公表日も）
+   - 2026年の途中経過（梅毒・はしか・結核の `ytd_2026`）：JIHSの「IDWR速報データ」のCSV（`https://id-info.jihs.go.jp/surveillance/idwr/provisional/{年}/{週}/{年}-{週}-zensu.csv`、Shift_JIS）の「総数」行の「累積」で、3つの病気がまとめて取れる。前年同時期は前年の同じ週番号のCSV。はしかは診断週の「麻しん速報グラフ」（`meas{年2桁}-{週}.pdf`）と総数が一致することを確かめ、内訳（都道府県・推定感染地域・接種歴）はそのPDFから読む。2026-12-02に第47週へ更新（記録は `検証記録/2026-12-02_データ更新.md`）
+   - 国別の結核（WHO）：2026年版（2026-11-12公表）から、データのCSVはWHOのページ（Tuberculosis data）が案内する GitHub の `GTB-TME/gtbreport{年}` に置かれる。旧URL（extranet.who.int の generateCSV）は2024年分で止まっていた。毎年、`build/fetch_world_stats.py` の `TB_URL`（リポジトリ名とファイル名の日付）を直して `--refresh`。インドと北朝鮮は「推計を見直し中」で国別データにない（`TB_REVIEW` に理由を書き、画面に出す）
    - 世界の動向（`world_hiv.json`）：UNAIDSの推計は毎年7月ごろに新しくなる。AIDSinfo（https://aidsinfo.unaids.org/）の「Factsheets」で世界・地域・協力覚書の国を選んで数字を読み取る（2010年比はファクトシートにしかない）。そのほかの国は `build/fetch_unaids_estimates.py` の資料のURL（UNAIDSの「HIV estimates with uncertainty bounds 1990-（年）」のページにある表計算ファイル）を新しい年のものに直して `--refresh` で取り直す。`consolidate.py` は、協力覚書の国について、ファクトシートの値と全部の国のファイルの値が同じかを確かめる（違うと止まる）。協力覚書の国は出入国在留管理庁（特定技能・育成就労）と外国人技能実習機構（技能実習）の一覧で、入国前結核スクリーニングは厚生労働省のページで確かめる
    - 都道府県の覚書（`seido.json` の `moc_pref`）：元は「労働関係」フォルダの mou-map（日本と世界のMOUマップ）の `data/mous/pref-*.json`。そのうち分野に `labor` があり、予定だけ・報道だけ・終了・期間切れでないもので、県（府・道）の公式ページで確かめられるものだけを入れる。相手・分野・内容の文は、報道（JETRO・現地紙など）にしかない内容を入れずに短く書き直している。選び方と除いたものは `検証記録/2026-10-28_都道府県の覚書.md`
 2. 感染症フォルダで次を順に実行する（国別の数字を新しくするときは、最初に `python -I build/fetch_world_stats.py --refresh`）

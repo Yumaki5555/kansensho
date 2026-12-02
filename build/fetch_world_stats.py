@@ -20,10 +20,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DL = os.path.join(ROOT, "build", "_dl")
 OUT = os.path.join(ROOT, "data", "research", "world_stats.json")
-CHECKED = "2026-10-26"
+CHECKED = "2026-12-02"
 os.makedirs(DL, exist_ok=True)
 
-TB_URL = "https://extranet.who.int/tme/generateCSV.asp?ds=estimates"
+# 2026年版（2026-11-12）から、WHOの結核データのCSVはWHOのページ（Tuberculosis data）が案内する GitHub の GTB-TME/gtbreport{年} に置かれている。
+# 旧URL（extranet.who.int/tme/generateCSV.asp?ds=estimates）は2024年分までのまま止まっていた。来年は gtbreport2027 とファイル名の日付を直す
+# 推計が「見直し中」として国別データに入っていない国（世界結核報告書2026「1.1 TB incidence」の注記）
+TB_REVIEW = {"IND": "WHOが推計を見直し中のため、世界結核報告書2026の国別データに数字がありません", "PRK": "WHOが推計を見直し中のため、世界結核報告書2026の国別データに数字がありません"}
+TB_URL = "https://raw.githubusercontent.com/GTB-TME/gtbreport2026/main/gtb_database/estimates/TB_burden_estimates_countries_2026-08-25.csv"
 GHO = "https://ghoapi.azureedge.net/api/{}?$filter=SpatialDimType%20eq%20%27COUNTRY%27"
 M49_URL = "https://unstats.un.org/unsd/methodology/m49/overview/"
 IND = {
@@ -194,12 +198,15 @@ for iso3 in sorted(set(EN) | {"XKX"} & set(G["measles"])):
     if t1 and n(t1["e_inc_100k"]) is not None:
         row["tb"] = {
             "year": TB_Y, "rate": n(t1["e_inc_100k"]), "rate_lo": n(t1["e_inc_100k_lo"]), "rate_hi": n(t1["e_inc_100k_hi"]),
-            "num": n(t1["e_inc_num"]), "num_lo": n(t1["e_inc_num_lo"]), "num_hi": n(t1["e_inc_num_hi"]), "pop": n(t1["e_pop_num"]),
+            "num": n(t1["e_inc_num"]), "num_lo": n(t1["e_inc_num_lo"]), "num_hi": n(t1["e_inc_num_hi"]), "pop": round(n(t1["e_pop_num"])) if n(t1["e_pop_num"]) is not None else None,
             "prev_year": TB_Y - 1 if t0 else None, "prev_rate": n(t0["e_inc_100k"]) if t0 else None, "prev_num": n(t0["e_inc_num"]) if t0 else None,
         }
+    elif iso3 in TB_REVIEW:
+        row["tb_note"] = TB_REVIEW[iso3]
     m1, m0 = latest("measles", iso3, ME_Y), latest("measles", iso3, ME_Y - 1)
     if m1 or m0:
-        pop = row.get("tb", {}).get("pop")
+        # 人口は結核の推計の表から（結核の推計がない国でも人口はある）
+        pop = row.get("tb", {}).get("pop") or (round(n(t1["e_pop_num"])) if t1 and n(t1["e_pop_num"]) is not None else None)
         row["measles"] = {
             "year": ME_Y, "cases": m1["value"] if m1 else None,
             "prev_year": ME_Y - 1, "prev_cases": m0["value"] if m0 else None,
@@ -234,8 +241,8 @@ out = {
     "years": {"tb": TB_Y, "measles": ME_Y, "hiv": HIV_Y, "syphilis_from": SYPH_MIN},
     "rows": rows,
     "sources": [
-        {"id": "W1", "title": f"WHO Global Tuberculosis Database：結核の推計（{TB_Y}年まで。Global Tuberculosis Report 2025 のデータ）", "publisher": "世界保健機関（WHO）",
-         "url": "https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/data", "published": "2025-11（Global Tuberculosis Report 2025）", "data": TB_URL},
+        {"id": "W1", "title": f"WHO Global Tuberculosis Database：結核の推計（{TB_Y}年まで。Global Tuberculosis Report 2026 のデータ）", "publisher": "世界保健機関（WHO）",
+         "url": "https://www.who.int/teams/global-programme-on-tuberculosis-and-lung-health/data", "published": "2026-11-12（Global Tuberculosis Report 2026）", "data": TB_URL},
         {"id": "W2", "title": "Global Health Observatory：Measles - number of reported cases（はしかの報告数）", "publisher": "世界保健機関（WHO）",
          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/measles---number-of-reported-cases", "published": f"{ME_Y}年分まで掲載（{CHECKED}確認）", "data": GHO.format(IND["measles"])},
         {"id": "W3", "title": "Global Health Observatory：HIV（UNAIDSの推計。HIVとともに生きる人・新たな感染・15〜49歳の感染率）", "publisher": "世界保健機関（WHO）／国連合同エイズ計画（UNAIDS）",

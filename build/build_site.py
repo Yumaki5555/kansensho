@@ -22,7 +22,7 @@ XLSX_SRC = os.path.join(ROOT, "日本の感染症の状況_2026年10月.xlsx")
 XLSX_PUB = "kansensho_2026-10.xlsx"
 TITLE = "世界の感染症と日本の水際対策"
 DESC = "海外で流行する感染症。日本では、入国時に何を検査している？ 治療費は誰が負担する？ HIV・梅毒・はしか・結核の感染状況、外国人材の受入制度、入国前の健康確認、国内の医療費を公的資料で比較。どの国でどの感染症が多いか（WHO）、日本と協力覚書を結んだ国、入国前の結核検査（JPETS）、国内の患者数の推移、公費の支援と治療費を、出典つきのグラフと表で確かめられます。"
-AS_OF = "2026年10月27日時点"
+AS_OF = "2026年12月2日時点"
 
 os.makedirs(DOCS, exist_ok=True)
 data = {n: json.load(open(os.path.join(ROOT, "data", "out", f"{n}.json"), encoding="utf-8"))
